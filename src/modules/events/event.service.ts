@@ -1,0 +1,18 @@
+import { validateEventData, type EventInterface } from "./event.interface"
+import { eventRepository } from "./event.repository"
+
+
+const createEventService = async (payload: EventInterface, organizer_id: number) => {
+    validateEventData.parse(payload)
+    const result = await eventRepository.createEventInDB(payload, organizer_id)
+    return result
+}
+const getAllEventService = async () => {
+    const result = await eventRepository.getAllEventFromDB()
+    return result
+}
+
+export const eventService = {
+    createEventService,
+    getAllEventService
+}
