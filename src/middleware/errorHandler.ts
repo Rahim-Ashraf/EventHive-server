@@ -16,9 +16,15 @@ export default (error: any, req: Request, res: Response, next: NextFunction) => 
             error: error
         });
     }
+    if (error.message === "invalid email or password") {
+        return res.status(401).json({
+            success: false,
+            message: error.message
+        });
+    }
     return res.status(500).json({
         success: false,
         message: "Internal Server Error",
-        error: error
+        error: error?.message
     });
 }
