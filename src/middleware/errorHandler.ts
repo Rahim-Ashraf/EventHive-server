@@ -16,8 +16,8 @@ export default (error: any, req: Request, res: Response, next: NextFunction) => 
             error: error
         });
     }
-    if (error.message === "invalid email or password") {
-        return res.status(401).json({
+    if (error.statusCode) {
+        return res.status(error.statusCode).json({
             success: false,
             message: error.message
         });

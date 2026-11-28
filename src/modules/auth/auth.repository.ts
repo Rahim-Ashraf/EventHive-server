@@ -22,12 +22,12 @@ const loginUserInDB = async (payload: UserLoginInterface) => {
         [email]
     )
     if (!result.rowCount) {
-        throw new Error("invalid email or password")
+        throw ({ statusCode: 401, message: "invalid email or password" })
     }
     const user = result.rows[0]
     const matchPass = await bcrypt.compare(password, user.password)
     if (!matchPass) {
-        throw new Error("invalid email or password")
+        throw ({ statusCode: 401, message: "invalid email or password" })
     }
     delete user.password
     delete user.created_at

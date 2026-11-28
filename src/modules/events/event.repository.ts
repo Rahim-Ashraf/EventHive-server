@@ -20,8 +20,20 @@ const getAllEventFromDB = async () => {
     const data = result.rows
     return data
 }
+const getSingleEventFromDB = async (id: number) => {
+    const result = await pool.query(`
+        SELECT * FROM events WHERE id=$1
+        `, [id])
+
+    if (result.rowCount === 0) {
+        throw ({ message: "Event not found!", statusCode: 404 })
+    }
+    const data = result.rows[0]
+    return data
+}
 
 export const eventRepository = {
     createEventInDB,
-    getAllEventFromDB
+    getAllEventFromDB,
+    getSingleEventFromDB
 }

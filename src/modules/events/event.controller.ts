@@ -17,8 +17,21 @@ const getAllEvent = async (req: Request, res: Response) => {
         "data": result
     })
 }
+const getSingleEvent = async (req: Request, res: Response) => {
+    const id = Number(req.params.id)
+    if (!id) {
+        throw ({ statusCode: 400, message: 'Invalid id' })
+    }
+    const result = await eventService.getSingleEventService(id)
+    res.status(200).json({
+        "success": true,
+        "message": "Event retrieved successfully",
+        "data": result
+    })
+}
 
 export const eventController = {
     createEvent,
-    getAllEvent
+    getAllEvent,
+    getSingleEvent
 }
