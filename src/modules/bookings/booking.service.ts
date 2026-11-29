@@ -6,8 +6,13 @@ const createBookingService = async (payload: BookingInterface, user_id: number) 
     const result = await bookingRepository.createBookingInDB(payload, user_id)
     return result
 }
+const getUserBookingService = async (user_id: number) => {
+    const result = await bookingRepository.getUserBookingFromDB(user_id)
+    return result
+}
 
 
 export const bookingService = {
-    createBookingService
+    createBookingService,
+    getUserBookingService
 }

@@ -10,8 +10,18 @@ const createBooking = async (req: Request, res: Response) => {
         "data": result
     })
 }
+const getUserBooking = async (req: Request, res: Response) => {
+    const user_id = req.user?.id
+    const result = await bookingService.getUserBookingService(user_id)
+    res.status(200).json({
+        "success": true,
+        "message": "Bookings retrieved successfully",
+        "data": result
+    })
+}
 
 
 export const bookingController = {
-    createBooking
+    createBooking,
+    getUserBooking
 }
