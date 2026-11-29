@@ -10,7 +10,6 @@ const createEventInDB = async (payload: EventInterface, organizer_id: number) =>
         [title, description, category, date, location, total_seats, price, total_seats, organizer_id]
     )
     const data = result.rows[0]
-    delete data.password
     return data
 }
 const getAllEventFromDB = async () => {
@@ -59,7 +58,7 @@ const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: num
     const fieldSet = eventFields.map((val, idx) => `${val}=$${idx + 1}`).join(', ')
 
     const result = await pool.query(`
-        UPDATE events SET ${fieldSet} WHERE id=$${eventFields.length + 1} RETURNING *
+        UPDATE events SET ${fieldSet} updated_at=NOW() WHERE id=$${eventFields.length + 1} RETURNING *
         `, [...eventValues, eventId])
 
 

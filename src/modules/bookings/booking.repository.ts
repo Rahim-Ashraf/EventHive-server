@@ -1,0 +1,42 @@
+import { pool } from "../../db"
+import type { BookingInterface } from "./booking.interface"
+
+const createBookingInDB = async (payload: BookingInterface, user_id: number) => {
+    const { event_id, tickets_booked } = payload
+    const findEvent = await pool.query(`
+        SELECT * FROM events WHERE id=$1
+        `, [event_id])
+
+    if (findEvent.rowCount === 0) {
+        throw ({ message: "Event not found!", statusCode: 404 })
+    }
+    if (findEvent.rows[0].organizer_id === user_id) {
+        throw ({ message: "Forbidden!", statusCode: 403 })
+    }
+    const now = new Date()
+    if (findEvent.rows[0].date < now) {
+        throw ({ message: "event already passed", statusCode: 400 })
+    }
+    if (findEvent.rows[0].available_seats < tickets_booked) {
+        throw ({ message: " Insufficient seats", statusCode: 400 })
+    }
+
+    const result = await pool.query(`
+        INSERT INTO bookings (event_id, tickets_booked, attendee_id, total_price)
+        VALUES ($1, $2, $3, $4) RETURNING *
+        `,
+        [event_id, tickets_booked, user_id, findEvent.rows[0].price * tickets_booked]
+    )
+    await pool.query(`
+        UPDATE events SET available_seats=available_seats-$1 WHERE id=$2
+        `,
+        [tickets_booked, event_id]
+    )
+    const data = result.rows[0]
+    return data
+}
+
+
+export const bookingRepository = {
+    createBookingInDB
+}
