@@ -1,5 +1,5 @@
 import { pool } from "../../db"
-import type { EventInterface } from "./event.interface"
+import type { EventInterface, EventUpdateInterface } from "./event.interface"
 
 const createEventInDB = async (payload: EventInterface, organizer_id: number) => {
     const { title, description, category, date, location, total_seats, price } = payload
@@ -31,9 +31,45 @@ const getSingleEventFromDB = async (id: number) => {
     const data = result.rows[0]
     return data
 }
+const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: number, organizerId: number) => {
+    const selectEvent = await pool.query(`
+        SELECT * FROM events WHERE id=$1
+        `, [eventId])
+    if (selectEvent.rowCount === 0) {
+        throw ({ message: "Event not found!", statusCode: 404 })
+    }
+    if (selectEvent.rows[0].organizer_id !== organizerId) {
+        throw ({ message: "Forbidden!", statusCode: 403 })
+    }
+
+    const eventFields = Object.keys(payload)
+    const eventValues = Object.values(payload)
+
+    if (payload.total_seats) {
+        const currentBooked = await pool.query(`
+        SELECT COALESCE(SUM(tickets_booked),0) AS sold FROM bookings WHERE event_id=$1 AND status='confirmed'
+        `, [eventId])
+        if (payload.total_seats < Number(currentBooked.rows[0].sold)) {
+            throw ({ message: "the new total is lower than the tickets already sold", statusCode: 400 })
+        }
+        eventFields.push("available_seats")
+        eventValues.push(payload.total_seats - Number(currentBooked.rows[0].sold))
+    }
+
+    const fieldSet = eventFields.map((val, idx) => `${val}=$${idx + 1}`).join(', ')
+
+    const result = await pool.query(`
+        UPDATE events SET ${fieldSet} WHERE id=$${eventFields.length + 1} RETURNING *
+        `, [...eventValues, eventId])
+
+
+    const data = result.rows[0]
+    return data
+}
 
 export const eventRepository = {
     createEventInDB,
     getAllEventFromDB,
-    getSingleEventFromDB
+    getSingleEventFromDB,
+    updateSingleEventInDB
 }

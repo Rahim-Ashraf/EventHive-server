@@ -1,4 +1,4 @@
-import { validateEventData, type EventInterface } from "./event.interface"
+import { validateEventData, validateEventUpdateData, type EventInterface, type EventUpdateInterface } from "./event.interface"
 import { eventRepository } from "./event.repository"
 
 
@@ -15,9 +15,15 @@ const getSingleEventService = async (id: number) => {
     const result = await eventRepository.getSingleEventFromDB(id)
     return result
 }
+const updateSingleEventService = async (payload: EventUpdateInterface, eventId: number, organizerId: number) => {
+    validateEventUpdateData.parse(payload)
+    const result = await eventRepository.updateSingleEventInDB(payload, eventId, organizerId)
+    return result
+}
 
 export const eventService = {
     createEventService,
     getAllEventService,
-    getSingleEventService
+    getSingleEventService,
+    updateSingleEventService
 }

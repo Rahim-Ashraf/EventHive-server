@@ -25,6 +25,6 @@ export default (error: any, req: Request, res: Response, next: NextFunction) => 
     return res.status(500).json({
         success: false,
         message: "Internal Server Error",
-        error: error?.message
+        error: error
     });
 }

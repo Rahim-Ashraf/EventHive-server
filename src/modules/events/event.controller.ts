@@ -19,7 +19,7 @@ const getAllEvent = async (req: Request, res: Response) => {
 }
 const getSingleEvent = async (req: Request, res: Response) => {
     const id = Number(req.params.id)
-    if (!id) {
+    if (!Number.isInteger(id)) {
         throw ({ statusCode: 400, message: 'Invalid id' })
     }
     const result = await eventService.getSingleEventService(id)
@@ -29,9 +29,23 @@ const getSingleEvent = async (req: Request, res: Response) => {
         "data": result
     })
 }
+const updateSingleEvent = async (req: Request, res: Response) => {
+    const eventId = Number(req.params.id)
+    const organizerId = req.user?.id
+    if (!Number.isInteger(eventId)) {
+        throw ({ statusCode: 400, message: 'Invalid Event id' })
+    }
+    const result = await eventService.updateSingleEventService(req.body, eventId, organizerId)
+    res.status(200).json({
+        "success": true,
+        "message": "Event updated successfully",
+        "data": result
+    })
+}
 
 export const eventController = {
     createEvent,
     getAllEvent,
-    getSingleEvent
+    getSingleEvent,
+    updateSingleEvent
 }
