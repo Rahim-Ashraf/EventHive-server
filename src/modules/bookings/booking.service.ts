@@ -10,9 +10,14 @@ const getUserBookingService = async (user_id: number) => {
     const result = await bookingRepository.getUserBookingFromDB(user_id)
     return result
 }
+const cancelBookingService = async (booking_id: number, user_id: number) => {
+    const result = await bookingRepository.cancelBookingInDB(booking_id, user_id)
+    return result
+}
 
 
 export const bookingService = {
     createBookingService,
-    getUserBookingService
+    getUserBookingService,
+    cancelBookingService
 }

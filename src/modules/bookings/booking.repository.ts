@@ -49,14 +49,41 @@ const getUserBookingFromDB = async (user_id: number) => {
         WHERE b.attendee_id=$1
         ORDER BY b.created_at DESC
         `, [user_id])
-
-
     const data = result.rows
+    return data
+}
+const cancelBookingInDB = async (booking_id: number, user_id: number) => {
+    const findBooking = await pool.query(`
+        SELECT * FROM bookings WHERE id=$1
+        `, [booking_id])
+    if (!findBooking.rowCount) {
+        throw ({ message: "Booking not found!", statusCode: 404 })
+    }
+    if (findBooking.rows[0].attendee_id !== user_id) {
+        throw ({ message: "Forbidden!", statusCode: 403 })
+    }
+    if (findBooking.rows[0].status === 'cancelled') {
+        throw ({ message: "Booking already cancelled.", statusCode: 409 })
+    }
+    const now = new Date()
+    if (findBooking.rows[0].date < now) {
+        throw ({ message: "event already passed.", statusCode: 400 })
+    }
+
+    const result = await pool.query(`
+        UPDATE bookings SET status='cancelled', updated_at=NOW() WHERE id=$1 RETURNING *
+        `, [booking_id])
+    await pool.query(`
+        UPDATE events SET available_seats=available_seats + $1 WHERE id=$2
+        `, [findBooking.rows[0].tickets_booked, findBooking.rows[0].event_id])
+    const data = result.rows[0]
+
     return data
 }
 
 
 export const bookingRepository = {
     createBookingInDB,
-    getUserBookingFromDB
+    getUserBookingFromDB,
+    cancelBookingInDB
 }

@@ -21,7 +21,12 @@ const getAllEventFromDB = async () => {
 }
 const getSingleEventFromDB = async (id: number) => {
     const result = await pool.query(`
-        SELECT * FROM events WHERE id=$1
+        SELECT e.*, json_build_object(
+        'id', o.id,
+        'name', o.name,
+        'email', o.email) AS organizer
+        FROM events e JOIN users o ON e.organizer_id=o.id
+        WHERE e.id=$1
         `, [id])
 
     if (result.rowCount === 0) {
@@ -58,7 +63,7 @@ const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: num
     const fieldSet = eventFields.map((val, idx) => `${val}=$${idx + 1}`).join(', ')
 
     const result = await pool.query(`
-        UPDATE events SET ${fieldSet} updated_at=NOW() WHERE id=$${eventFields.length + 1} RETURNING *
+        UPDATE events SET ${fieldSet}, updated_at=NOW() WHERE id=$${eventFields.length + 1} RETURNING *
         `, [...eventValues, eventId])
 
 
