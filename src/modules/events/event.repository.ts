@@ -66,10 +66,32 @@ const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: num
     const data = result.rows[0]
     return data
 }
+const deleteSingleEventFromDB = async (eventId: number, organizerId: number) => {
+    const selectEvent = await pool.query(`
+        SELECT * FROM events WHERE id=$1
+        `, [eventId])
+    if (selectEvent.rowCount === 0) {
+        throw ({ message: "Event not found!", statusCode: 404 })
+    }
+    if (selectEvent.rows[0].organizer_id !== organizerId) {
+        throw ({ message: "Forbidden!", statusCode: 403 })
+    }
+
+    const currentBooked = await pool.query(`
+        SELECT * FROM bookings WHERE event_id=$1 AND status='confirmed'
+        `, [eventId])
+    if (currentBooked.rowCount) {
+        throw ({ message: "event has confirmed bookings", statusCode: 400 })
+    }
+    const result = await pool.query(`
+        DELETE FROM events WHERE id=$1
+        `, [eventId])
+}
 
 export const eventRepository = {
     createEventInDB,
     getAllEventFromDB,
     getSingleEventFromDB,
-    updateSingleEventInDB
+    updateSingleEventInDB,
+    deleteSingleEventFromDB
 }

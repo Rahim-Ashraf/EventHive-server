@@ -42,10 +42,24 @@ const updateSingleEvent = async (req: Request, res: Response) => {
         "data": result
     })
 }
+const deleteSingleEvent = async (req: Request, res: Response) => {
+    const eventId = Number(req.params.id)
+    const organizerId = req.user?.id
+    if (!Number.isInteger(eventId)) {
+        throw ({ statusCode: 400, message: 'Invalid Event id' })
+    }
+    const result = await eventService.deleteSingleEventService(eventId, organizerId)
+    res.status(200).json({
+        "success": true,
+        "message": "Event deleted successfully",
+        "data": null
+    })
+}
 
 export const eventController = {
     createEvent,
     getAllEvent,
     getSingleEvent,
-    updateSingleEvent
+    updateSingleEvent,
+    deleteSingleEvent
 }

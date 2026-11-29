@@ -20,10 +20,14 @@ const updateSingleEventService = async (payload: EventUpdateInterface, eventId: 
     const result = await eventRepository.updateSingleEventInDB(payload, eventId, organizerId)
     return result
 }
+const deleteSingleEventService = async (eventId: number, organizerId: number) => {
+    await eventRepository.deleteSingleEventFromDB(eventId, organizerId)
+}
 
 export const eventService = {
     createEventService,
     getAllEventService,
     getSingleEventService,
-    updateSingleEventService
+    updateSingleEventService,
+    deleteSingleEventService
 }
