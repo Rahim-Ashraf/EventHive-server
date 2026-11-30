@@ -11,6 +11,10 @@ const getAllEventService = async () => {
     const result = await eventRepository.getAllEventFromDB()
     return result
 }
+const getAllEventBySearchService = async (query: string) => {
+    const result = await eventRepository.getAllEventBySearchFromDB('%' + query + '%')
+    return result
+}
 const getSingleEventService = async (id: number) => {
     const result = await eventRepository.getSingleEventFromDB(id)
     return result
@@ -27,6 +31,7 @@ const deleteSingleEventService = async (eventId: number, organizerId: number) =>
 export const eventService = {
     createEventService,
     getAllEventService,
+    getAllEventBySearchService,
     getSingleEventService,
     updateSingleEventService,
     deleteSingleEventService

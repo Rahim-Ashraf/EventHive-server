@@ -15,7 +15,16 @@ const createEventInDB = async (payload: EventInterface, organizer_id: number) =>
 const getAllEventFromDB = async () => {
     const result = await pool.query(`
         SELECT * FROM events
+        ORDER BY created_at DESC
         `,)
+    const data = result.rows
+    return data
+}
+const getAllEventBySearchFromDB = async (query: string) => {
+    const result = await pool.query(`
+        SELECT * FROM events
+        WHERE title ILIKE $1 OR description ILIKE $1
+        `, [query])
     const data = result.rows
     return data
 }
@@ -97,5 +106,6 @@ export const eventRepository = {
     getAllEventFromDB,
     getSingleEventFromDB,
     updateSingleEventInDB,
-    deleteSingleEventFromDB
+    deleteSingleEventFromDB,
+    getAllEventBySearchFromDB
 }

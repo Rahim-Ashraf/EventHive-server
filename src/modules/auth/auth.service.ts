@@ -16,9 +16,7 @@ const loginUser = async (payload: UserLoginInterface) => {
     validateUserLoginData.parse(payload)
     const user = await authRepository.loginUserInDB(payload)
 
-    const jwtPayload = {
-        ...user
-    }
+    const jwtPayload = { id: user.id, role: user.role, }
     const token = jwt.sign(jwtPayload, config.jwt_secret, { expiresIn: config.jwt_expires_in as any })
 
 

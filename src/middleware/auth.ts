@@ -21,9 +21,9 @@ export default (...role: string[]) => {
             const decode = jwt.verify(token, config.jwt_secret) as JwtPayload
 
             const user = await pool.query(`
-                SELECT * FROM users WHERE email=$1
+                SELECT * FROM users WHERE id=$1
                 `,
-                [decode.email]
+                [decode.id]
             )
             if (user.rowCount === 0) {
                 return res.status(404).json({

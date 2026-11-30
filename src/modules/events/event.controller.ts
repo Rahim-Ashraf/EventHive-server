@@ -10,12 +10,22 @@ const createEvent = async (req: Request, res: Response) => {
     })
 }
 const getAllEvent = async (req: Request, res: Response) => {
-    const result = await eventService.getAllEventService()
-    res.status(200).json({
-        "success": true,
-        "message": "Events retrieved successfully",
-        "data": result
-    })
+    if (typeof req.query.search === 'string') {
+        const result = await eventService.getAllEventBySearchService(req.query.search)
+        res.status(200).json({
+            "success": true,
+            "message": "Events retrieved successfully",
+            "data": result
+        })
+    }
+    else {
+        const result = await eventService.getAllEventService()
+        res.status(200).json({
+            "success": true,
+            "message": "Events retrieved successfully",
+            "data": result
+        })
+    }
 }
 const getSingleEvent = async (req: Request, res: Response) => {
     const id = Number(req.params.id)
