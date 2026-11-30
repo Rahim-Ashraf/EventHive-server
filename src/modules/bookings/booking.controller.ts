@@ -6,7 +6,7 @@ const createBooking = async (req: Request, res: Response) => {
     const result = await bookingService.createBookingService(req.body, user_id)
     res.status(201).json({
         "success": true,
-        "message": "Event created successfully",
+        "message": "Tickets booked successfully",
         "data": result
     })
 }

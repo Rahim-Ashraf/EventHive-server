@@ -19,7 +19,8 @@ export default (error: any, req: Request, res: Response, next: NextFunction) => 
     if (error.statusCode) {
         return res.status(error.statusCode).json({
             success: false,
-            message: error.message
+            message: error.message,
+            errors: error
         });
     }
     return res.status(500).json({

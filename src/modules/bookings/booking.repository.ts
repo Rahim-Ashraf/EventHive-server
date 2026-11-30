@@ -28,7 +28,9 @@ const createBookingInDB = async (payload: BookingInterface, user_id: number) => 
         [event_id, tickets_booked, user_id, findEvent.rows[0].price * tickets_booked]
     )
     await pool.query(`
-        UPDATE events SET available_seats=available_seats-$1 WHERE id=$2
+        UPDATE events SET
+        available_seats=available_seats-$1, updated_at=NOW()
+        WHERE id=$2
         `,
         [tickets_booked, event_id]
     )
