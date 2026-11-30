@@ -1,4 +1,5 @@
 import { pool } from "../../db"
+import { AppError } from "../../middleware/errorHandler"
 import type { UserInterface, UserLoginInterface } from "./auth.interface"
 import bcrypt from "bcrypt"
 
@@ -22,12 +23,12 @@ const loginUserInDB = async (payload: UserLoginInterface) => {
         [email]
     )
     if (!result.rowCount) {
-        throw ({ statusCode: 401, message: "invalid email or password" })
+        throw new AppError("invalid email or password", 401)
     }
     const user = result.rows[0]
     const matchPass = await bcrypt.compare(password, user.password)
     if (!matchPass) {
-        throw ({ statusCode: 401, message: "invalid email or password" })
+        throw new AppError("invalid email or password", 401)
     }
     delete user.password
     delete user.created_at

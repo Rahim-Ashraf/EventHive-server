@@ -1,4 +1,5 @@
 import { pool } from "../../db"
+import { AppError } from "../../middleware/errorHandler"
 import type { EventInterface, EventUpdateInterface } from "./event.interface"
 
 const createEventInDB = async (payload: EventInterface, organizer_id: number) => {
@@ -39,7 +40,7 @@ const getSingleEventFromDB = async (id: number) => {
         `, [id])
 
     if (result.rowCount === 0) {
-        throw ({ message: "Event not found!", statusCode: 404 })
+        throw new AppError("Event not found!", 404)
     }
     const data = result.rows[0]
     return data
@@ -49,10 +50,10 @@ const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: num
         SELECT * FROM events WHERE id=$1
         `, [eventId])
     if (selectEvent.rowCount === 0) {
-        throw ({ message: "Event not found!", statusCode: 404 })
+        throw new AppError("Event not found!", 404)
     }
     if (selectEvent.rows[0].organizer_id !== organizerId) {
-        throw ({ message: "Forbidden!", statusCode: 403 })
+        throw new AppError("Forbidden!", 403)
     }
 
     const eventFields = Object.keys(payload)
@@ -63,7 +64,7 @@ const updateSingleEventInDB = async (payload: EventUpdateInterface, eventId: num
         SELECT COALESCE(SUM(tickets_booked),0) AS sold FROM bookings WHERE event_id=$1 AND status='confirmed'
         `, [eventId])
         if (payload.total_seats < Number(currentBooked.rows[0].sold)) {
-            throw ({ message: "the new total is lower than the tickets already sold", statusCode: 400 })
+            throw new AppError("the new total is lower than the tickets already sold", 400)
         }
         eventFields.push("available_seats")
         eventValues.push(payload.total_seats - Number(currentBooked.rows[0].sold))
@@ -84,17 +85,17 @@ const deleteSingleEventFromDB = async (eventId: number, organizerId: number) => 
         SELECT * FROM events WHERE id=$1
         `, [eventId])
     if (selectEvent.rowCount === 0) {
-        throw ({ message: "Event not found!", statusCode: 404 })
+        throw new AppError("Event not found!", 404)
     }
     if (selectEvent.rows[0].organizer_id !== organizerId) {
-        throw ({ message: "Forbidden!", statusCode: 403 })
+        throw new AppError("Forbidden!", 403)
     }
 
     const currentBooked = await pool.query(`
         SELECT * FROM bookings WHERE event_id=$1 AND status='confirmed'
         `, [eventId])
     if (currentBooked.rowCount) {
-        throw ({ message: "event has confirmed bookings", statusCode: 400 })
+        throw new AppError("event has confirmed bookings", 400)
     }
     const result = await pool.query(`
         DELETE FROM events WHERE id=$1

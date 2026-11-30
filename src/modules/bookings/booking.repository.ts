@@ -1,4 +1,5 @@
 import { pool } from "../../db"
+import { AppError } from "../../middleware/errorHandler"
 import type { BookingInterface } from "./booking.interface"
 
 const createBookingInDB = async (payload: BookingInterface, user_id: number) => {
@@ -8,17 +9,17 @@ const createBookingInDB = async (payload: BookingInterface, user_id: number) => 
         `, [event_id])
 
     if (findEvent.rowCount === 0) {
-        throw ({ message: "Event not found!", statusCode: 404 })
+        throw new AppError("Event not found!", 404)
     }
     if (findEvent.rows[0].organizer_id === user_id) {
-        throw ({ message: "Forbidden!", statusCode: 403 })
+        throw new AppError("Forbidden!", 403)
     }
     const now = new Date()
     if (findEvent.rows[0].date < now) {
-        throw ({ message: "event already passed", statusCode: 400 })
+        throw new AppError("event already passed", 400)
     }
     if (findEvent.rows[0].available_seats < tickets_booked) {
-        throw ({ message: " Insufficient seats", statusCode: 400 })
+        throw new AppError(" Insufficient seats", 400)
     }
 
     const result = await pool.query(`
@@ -59,17 +60,17 @@ const cancelBookingInDB = async (booking_id: number, user_id: number) => {
         SELECT * FROM bookings WHERE id=$1
         `, [booking_id])
     if (!findBooking.rowCount) {
-        throw ({ message: "Booking not found!", statusCode: 404 })
+        throw new AppError("Booking not found!", 404)
     }
     if (findBooking.rows[0].attendee_id !== user_id) {
-        throw ({ message: "Forbidden!", statusCode: 403 })
+        throw new AppError("Forbidden!", 403)
     }
     if (findBooking.rows[0].status === 'cancelled') {
-        throw ({ message: "Booking already cancelled.", statusCode: 409 })
+        throw new AppError("Booking already cancelled.", 409)
     }
     const now = new Date()
     if (findBooking.rows[0].date < now) {
-        throw ({ message: "event already passed.", statusCode: 400 })
+        throw new AppError("event already passed.", 400)
     }
 
     const result = await pool.query(`

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { eventService } from "./event.service";
+import { AppError } from "../../middleware/errorHandler";
 
 const createEvent = async (req: Request, res: Response) => {
     const result = await eventService.createEventService(req.body, req.user?.id)
@@ -30,7 +31,7 @@ const getAllEvent = async (req: Request, res: Response) => {
 const getSingleEvent = async (req: Request, res: Response) => {
     const id = Number(req.params.id)
     if (!Number.isInteger(id)) {
-        throw ({ statusCode: 400, message: 'Invalid id' })
+        throw new AppError('Invalid id', 400)
     }
     const result = await eventService.getSingleEventService(id)
     res.status(200).json({
@@ -43,7 +44,7 @@ const updateSingleEvent = async (req: Request, res: Response) => {
     const eventId = Number(req.params.id)
     const organizerId = req.user?.id
     if (!Number.isInteger(eventId)) {
-        throw ({ statusCode: 400, message: 'Invalid Event id' })
+        throw new AppError('Invalid Event id', 400)
     }
     const result = await eventService.updateSingleEventService(req.body, eventId, organizerId)
     res.status(200).json({
@@ -56,7 +57,7 @@ const deleteSingleEvent = async (req: Request, res: Response) => {
     const eventId = Number(req.params.id)
     const organizerId = req.user?.id
     if (!Number.isInteger(eventId)) {
-        throw ({ statusCode: 400, message: 'Invalid Event id' })
+        throw new AppError('Invalid Event id', 400)
     }
     const result = await eventService.deleteSingleEventService(eventId, organizerId)
     res.status(200).json({
