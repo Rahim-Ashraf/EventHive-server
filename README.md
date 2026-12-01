@@ -294,3 +294,12 @@ PATCH /api/v1/bookings/:id/cancel
 | POST | `/api/v1/bookings` | Authenticated |
 | GET | `/api/v1/bookings` | Authenticated |
 | PATCH | `/api/v1/bookings/:id/cancel` | Authenticated |
+
+
+# 🎤 Technical Interview Videos
+
+**Both:** https://www.youtube.com/playlist?list=PLcp_Rd9nVpQ8
+
+**JWT authentication flow:** https://www.youtube.com/watch?v=Nj8ET9XjW8M&list=PLcp_Rd9nVpQ8&index=2
+
+**RBAC (Role Based Access Control):** https://www.youtube.com/watch?v=7diz7CAWZHI&list=PLcp_Rd9nVpQ8&index=1
